@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 40px 20px;
+    background: #090909;
+    color: #f5f5f5;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 750px;
+    margin: 20px auto;
+    padding: 35px;
+    background: #171717;
+    border: 1px solid #333;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+h1 {
+    text-align: center;
+    color: #FB923C;
+    font-size: 38px;
+    margin-bottom: 25px;
+}
+
+h3 {
+    text-align: center;
+    color: #e5e5e5;
+    margin-top: -18px;
+    margin-bottom: 35px;
+}
+
+#summary-heading {
+    margin: 0 0 15px;
+    color: #FB923C;
+    font-size: 22px;
+    text-align: left;
+}
+
+p {
+    color: #d4d4d4;
+    line-height: 1.6;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+textarea {
+    height: 180px;
+    padding: 15px;
+    background: #262626;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 10px;
+    font-size: 16px;
+    resize: vertical;
+    outline: none;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    border-color: #FB923C;
+    box-shadow: 0 0 8px rgba(251,146,60,0.25);
+}
+
+textarea::placeholder {
+    color: #999;
+}
+
+button {
+    background: linear-gradient(135deg, #FB923C, #F97316);
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 9px;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(251,146,60,0.3);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#summary-output {
+    margin-top: 25px;
+    min-height: 100px;
+    background: #262626;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #444;
+}
+
+#summary-heading {
+    margin: 0 0 15px;
+    color: #FB923C;
+    font-size: 22px;
+}
+
+#summary-text {
+    color: #f5f5f5;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 22px;
+        margin: 10px auto;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    textarea {
+        height: 150px;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Text Summarizer</h1>
+        <h3>using HuggingFace Transformer</h3>
+        <p>Write or Paste your content below for quick summarization.</p>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+
+        <div id="summary-output">
+            <h3 id="summary-heading">Content Summary</h3>
+            <p id="summary-text"></p> 
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+        
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const submitButton = e.target.querySelector("button");
+        
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+        
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+        
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dialogue }),
+                });
+        
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+        
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                
+                submitButton.disabled = false;
+            }
+        });
+
+    </script>
+
+</body>
+</html>
